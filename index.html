@@ -67,6 +67,53 @@
             font-style: italic;
             font-size: 0.9em;
         }
+        .note pre,
+        .note code,
+        .bridge-adapter-guide button {
+            font-family: monospace;
+        }
+        .bridge-adapter-guide {
+            margin-top: 16px;
+            font-style: normal;
+        }
+        .bridge-adapter-guide h2 {
+            margin: 16px 0 10px;
+            font-size: 1.6em;
+        }
+        .bridge-adapter-guide h3 {
+            margin: 12px 0 8px;
+            font-size: 1em;
+        }
+        .bridge-adapter-guide p,
+        .bridge-adapter-guide ol {
+            margin: 8px 0;
+        }
+        .bridge-adapter-guide pre {
+            margin: 8px 0;
+            padding: 10px;
+            border: 1px solid #000;
+            background-color: #f8f8f8;
+            overflow-x: auto;
+            white-space: pre-wrap;
+            word-break: break-word;
+        }
+        .bridge-adapter-guide button {
+            padding: 5px 8px;
+            border: 1px solid #000;
+            background-color: #fff;
+            cursor: pointer;
+        }
+        .bridge-adapter-guide .copy-status {
+            margin-left: 8px;
+            font-size: 0.9em;
+        }
+        .bridge-adapter-guide details {
+            margin: 8px 0;
+        }
+        .bridge-adapter-guide summary {
+            cursor: pointer;
+            font-weight: bold;
+        }
         .rpc-settings {
             margin: 10px 0 20px;
             padding: 10px;
@@ -275,6 +322,7 @@
             <th>ETH to Chain</th>
             <th>Chain to ETH</th>
             <th>Bridge UI Link</th>
+            <th>Bridge Adapter</th>
         </tr>
 
         <!-- Ethereum -->
@@ -661,9 +709,100 @@
             <li><strong>FastBridge:</strong> FastBridge is a workaround solution for the 7-day delay from L2 native bridges by pre-minting crvUSD. <a href="https://docs.curve.finance/fast-bridge/overview/">Documentation</a></li>
         </ul>
         <p>Information may be outdated. Please verify current bridge addresses and deployment data before use.</p>
+        <div class="bridge-adapter-guide">
+            <h2>Bridge Adapter</h2>
+            <p>Bridge Adapter is a unified contract for interacting with bridges. It provides a single interface across routes and is used, for example, for <code>crv</code> emissions.</p>
+            <h3>How to call</h3>
+            <ol>
+                <li>Call <code>cost()</code> to get the native gas fee to attach.</li>
+                <li>Call <code>bridge(_token, _destination, _amount)</code> as <code>payable</code>, passing the <code>cost()</code> result as <code>msg.value</code>.</li>
+            </ol>
+            <p>Selectors: <code>cost()</code> -> <code>0x13faede6</code>, <code>bridge(address,address,uint256)</code> -> <code>0x87121759</code></p>
+            <h3>Vyper interface</h3>
+            <pre>interface IBridger:
+    def cost() -&gt; uint256: view
+    def bridge(_token: address, _destination: address, _amount: uint256): payable</pre>
+            <h3>ABI</h3>
+            <p>
+                <button type="button" onclick="copyCodeBlock('bridger-abi', 'bridger-abi-status')">Copy ABI</button>
+                <span class="copy-status" id="bridger-abi-status"></span>
+            </p>
+            <details>
+                <summary>Show ABI</summary>
+                <pre id="bridger-abi">[
+  {
+    "type": "function",
+    "name": "cost",
+    "stateMutability": "view",
+    "inputs": [],
+    "outputs": [
+      {
+        "name": "",
+        "type": "uint256"
+      }
+    ]
+  },
+  {
+    "type": "function",
+    "name": "bridge",
+    "stateMutability": "payable",
+    "inputs": [
+      {
+        "name": "_token",
+        "type": "address"
+      },
+      {
+        "name": "_destination",
+        "type": "address"
+      },
+      {
+        "name": "_amount",
+        "type": "uint256"
+      }
+    ],
+    "outputs": []
+  }
+]</pre>
+            </details>
+        </div>
     </div>
 
     <script>
+        async function copyCodeBlock(elementId, statusId) {
+            const element = document.getElementById(elementId);
+            const status = document.getElementById(statusId);
+            if (!element) return;
+
+            const text = element.textContent;
+
+            try {
+                if (navigator.clipboard && window.isSecureContext) {
+                    await navigator.clipboard.writeText(text);
+                } else {
+                    const textarea = document.createElement('textarea');
+                    textarea.value = text;
+                    textarea.setAttribute('readonly', '');
+                    textarea.style.position = 'absolute';
+                    textarea.style.left = '-9999px';
+                    document.body.appendChild(textarea);
+                    textarea.select();
+                    document.execCommand('copy');
+                    document.body.removeChild(textarea);
+                }
+
+                if (status) {
+                    status.textContent = 'Copied';
+                    setTimeout(() => {
+                        status.textContent = '';
+                    }, 2000);
+                }
+            } catch (error) {
+                if (status) {
+                    status.textContent = 'Copy failed';
+                }
+            }
+        }
+
         function filterTable() {
             const chainFilter = document.getElementById('chainFilter').value;
             const tokenFilter = document.getElementById('tokenFilter').value;
@@ -677,7 +816,7 @@
 
                 // Check if tooltips have been added (logo column exists)
                 let chain, token, bridge;
-                if (row.cells.length >= 8) {
+                if (row.cells.length >= 9) {
                     // Tooltips added: logo(0), chain(1), token(2), supply(3), bridge(4)
                     const chainCell = row.cells[1];
                     // Try to get chain name from tooltip div or direct text
@@ -742,6 +881,7 @@
 
             // Add total supply columns to remaining rows
             addTotalSupplyColumns();
+            addBridgeAdapterColumns();
 
             // Initialize RPC settings before first supply load
             const initialRpcSettings = loadRpcSettings();
@@ -989,6 +1129,37 @@
             'Etherlink': 42793
         };
 
+        const bridgeAdapters = {
+            'Arbitrum': [
+                { label: 'from ETH', href: 'https://etherscan.io/address/0xceda55279fe22d256c4e6a6F2174C1588e94B2BB' },
+                { label: 'to ETH', href: 'https://arbiscan.io/address/0x8A5a5299f35614Ac558AA290C2d5856EDeC1B5Ad' }
+            ],
+            'Optimism': [
+                { label: 'from ETH', href: 'https://etherscan.io/address/0x9e7f8D6e87ec1c783d01fcC90EBf6Ec766B0036c' },
+                { label: 'to ETH', href: 'https://optimistic.etherscan.io/address/0x5dFAFdA4D5B26bE0e99e6A8C6B1eB97eD99B9bD3' }
+            ],
+            'Base': [
+                { label: 'from ETH', href: 'https://etherscan.io/address/0x519d4C36410d2c58166e32D633dfFb7cEb9d78C6' }
+            ],
+            'Polygon': [
+                { label: 'from ETH', href: 'https://etherscan.io/address/0x193aa48700744879dEbA4CD5D44604466906CFf8' }
+            ],
+            'Gnosis': [
+                { label: 'from ETH', href: 'https://etherscan.io/address/0xFa1cdC5ce76d6843539434596E8b8919655C9014' },
+                { label: 'to ETH', href: 'https://gnosisscan.io/address/0xc4AA2fB0A8837a06d296b1c0DE1990E401659449' }
+            ],
+            'BSC': [
+                { label: 'from ETH', href: 'https://etherscan.io/address/0x10b97ce0B66a2e18a5b2Ef78090D7970E6AfFE52' }
+            ],
+            'Fraxtal': [
+                { label: 'from ETH', href: 'https://etherscan.io/address/0x0199429171bcE183048dccf1d5546Ca519EA9717' },
+                { label: 'to ETH', href: 'https://fraxscan.com/address/0xeB896fB7D1AaE921d586B0E5a037496aFd3E2412' }
+            ],
+            'Taiko': [
+                { label: 'from ETH', href: 'https://etherscan.io/address/0xd4693b424b4BEC067b086f48400b39FFa9Bf7fEF' }
+            ]
+        };
+
         // Centralized token addresses cache
         const tokenAddresses = {
             'Ethereum': {
@@ -1207,6 +1378,7 @@
                 const cells = row.querySelectorAll('td');
                 
                 // Check if this row already has a total supply column
+                if (cells.length === 8) continue; // Already has total supply and adapter columns
                 if (cells.length === 7) continue; // Already has total supply column
                 
                 if (cells.length === 6) { // Missing total supply column
@@ -1228,6 +1400,36 @@
                         cells[1].parentNode.insertBefore(totalSupplyCell, cells[2]);
                     }
                 }
+            }
+        }
+
+        function addBridgeAdapterColumns() {
+            const rows = document.querySelectorAll('table tr');
+
+            for (let i = 1; i < rows.length; i++) { // Skip header row
+                const row = rows[i];
+                const cells = row.querySelectorAll('td');
+
+                if (cells.length >= 8) continue; // Adapter column already exists
+
+                const chainName = cells[0] ? cells[0].textContent.trim() : '';
+                const adapterCell = document.createElement('td');
+                const adapters = bridgeAdapters[chainName] || [];
+
+                if (adapters.length > 0) {
+                    adapters.forEach((adapter, index) => {
+                        if (index > 0) {
+                            adapterCell.appendChild(document.createTextNode(' / '));
+                        }
+
+                        const link = document.createElement('a');
+                        link.href = adapter.href;
+                        link.textContent = adapter.label;
+                        adapterCell.appendChild(link);
+                    });
+                }
+
+                row.appendChild(adapterCell);
             }
         }
         
