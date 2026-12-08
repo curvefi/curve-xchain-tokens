@@ -764,6 +764,26 @@
   }
 ]</pre>
             </details>
+            <h2>Fee bridgers (chain to Ethereum)</h2>
+            <p>Bridgers used by the fee collection stack (FeeCollector forward hooks) to send the collected target token to Ethereum. They implement the same Bridge Adapter interface as above: <code>cost()</code> and <code>bridge(_token, _destination, _amount)</code>, with two optional trailing arguments, <code>_min_amount</code> (default 0) and, on LayerZero ones, <code>_refund</code> (default <code>msg.sender</code>). Each one handles only the token listed.</p>
+            <ul>
+                <li><strong>Polygon</strong>: CCTPV2Bridger <a href="https://polygonscan.com/address/0x2dea1f544Fd5d8aAf667Ef8b0DD0Ea8C0908aFca">0x2dea1f544Fd5d8aAf667Ef8b0DD0Ea8C0908aFca</a> &ndash; USDC</li>
+                <li><strong>Base</strong>: CCTPV2Bridger <a href="https://basescan.org/address/0x2dea1f544Fd5d8aAf667Ef8b0DD0Ea8C0908aFca">0x2dea1f544Fd5d8aAf667Ef8b0DD0Ea8C0908aFca</a> &ndash; USDC</li>
+                <li><strong>Avalanche</strong>: CCTPV2Bridger <a href="https://snowscan.xyz/address/0x2dea1f544Fd5d8aAf667Ef8b0DD0Ea8C0908aFca">0x2dea1f544Fd5d8aAf667Ef8b0DD0Ea8C0908aFca</a> &ndash; USDC</li>
+                <li><strong>Sonic</strong>: CCTPV2Bridger <a href="https://sonicscan.org/address/0x2dea1f544Fd5d8aAf667Ef8b0DD0Ea8C0908aFca">0x2dea1f544Fd5d8aAf667Ef8b0DD0Ea8C0908aFca</a> &ndash; USDC</li>
+                <li><strong>XDC</strong>: CCTPV2Bridger <a href="https://xdcscan.com/address/0x2dea1f544Fd5d8aAf667Ef8b0DD0Ea8C0908aFca">0x2dea1f544Fd5d8aAf667Ef8b0DD0Ea8C0908aFca</a> &ndash; USDC</li>
+                <li><strong>Ink</strong>: CCTPV2Bridger <a href="https://explorer.inkonchain.com/address/0x2dea1f544Fd5d8aAf667Ef8b0DD0Ea8C0908aFca">0x2dea1f544Fd5d8aAf667Ef8b0DD0Ea8C0908aFca</a> &ndash; USDC</li>
+                <li><strong>Unichain</strong>: CCTPV2Bridger <a href="https://uniscan.xyz/address/0x2dea1f544Fd5d8aAf667Ef8b0DD0Ea8C0908aFca">0x2dea1f544Fd5d8aAf667Ef8b0DD0Ea8C0908aFca</a> &ndash; USDC</li>
+                <li><strong>Monad</strong>: CCTPV2Bridger <a href="https://monadscan.com/address/0x2dea1f544Fd5d8aAf667Ef8b0DD0Ea8C0908aFca">0x2dea1f544Fd5d8aAf667Ef8b0DD0Ea8C0908aFca</a> &ndash; USDC</li>
+                <li><strong>Plume</strong>: CCTPV2Bridger <a href="https://explorer.plume.org/address/0x2dea1f544Fd5d8aAf667Ef8b0DD0Ea8C0908aFca">0x2dea1f544Fd5d8aAf667Ef8b0DD0Ea8C0908aFca</a> &ndash; USDC</li>
+                <li><strong>Plasma</strong>: LZOFTBridger <a href="https://plasmascan.to/address/0xB001d74AFf22147a91f07eBC08a5ca40C6e5f059">0xB001d74AFf22147a91f07eBC08a5ca40C6e5f059</a> &ndash; USDT0</li>
+                <li><strong>X Layer</strong>: LZOFTBridger <a href="https://www.oklink.com/x-layer/address/0xB001d74AFf22147a91f07eBC08a5ca40C6e5f059">0xB001d74AFf22147a91f07eBC08a5ca40C6e5f059</a> &ndash; USDT0</li>
+                <li><strong>HyperEVM</strong>: LZOFTBridger <a href="https://hyperevmscan.io/address/0xB001d74AFf22147a91f07eBC08a5ca40C6e5f059">0xB001d74AFf22147a91f07eBC08a5ca40C6e5f059</a> &ndash; USDT0</li>
+                <li><strong>Robinhood</strong>: LZOFTBridger <a href="https://robinhoodchain.blockscout.com/address/0xB001d74AFf22147a91f07eBC08a5ca40C6e5f059">0xB001d74AFf22147a91f07eBC08a5ca40C6e5f059</a> &ndash; USDG</li>
+                <li><strong>Etherlink</strong>: LZWrappedTokenBridger <a href="https://explorer.etherlink.com/address/0x4A1a77D592aC33C4FA2e8715E7F667B73b4Ab728">0x4A1a77D592aC33C4FA2e8715E7F667B73b4Ab728</a> &ndash; USDC (LayerZeroV1 bridge)</li>
+                <li><strong>Celo</strong>: OptimismBridger <a href="https://celoscan.io/address/0xE14238B2eB989b175A6D984b5aC3648B42CdBcCB">0xE14238B2eB989b175A6D984b5aC3648B42CdBcCB</a> &ndash; WETH and other native-bridge tokens</li>
+                <li><strong>Taiko</strong>: TaikoBridger <a href="https://taikoscan.io/address/0x8AA99C280Eb5Af16AA00D8915fEcaA478D52bF80">0x8AA99C280Eb5Af16AA00D8915fEcaA478D52bF80</a> &ndash; any ERC20Vault token; destination fixed to the Curve DAO treasury</li>
+            </ul>
         </div>
     </div>
 
@@ -1123,7 +1143,7 @@
             'Avalanche': 43114,
             'Fraxtal': 2522,
             'Sonic': 146,
-            'Taiko': 42793,
+            'Taiko': 167000,
             'Kava': 2222,
             'XDC': 50,
             'Etherlink': 42793
